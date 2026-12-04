@@ -24,7 +24,6 @@ public class BibliotecaPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
-        // 1. Panel superior: búsqueda
         JPanel panelSuperior = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
         txtFiltroTitulo = new JPanelCampo(20).campo;
         JButton btnBuscar = new JButton("Consultar libros");
@@ -49,7 +48,7 @@ public class BibliotecaPanel extends JPanel {
         tablaLibros.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         add(new JScrollPane(tablaLibros), BorderLayout.CENTER);
 
-        // 3. Panel inferior: formulario + botones CRUD
+        // botones CRUD
         JPanel panelInferior = new JPanel(new BorderLayout(8, 8));
 
         JPanel panelCampos = new JPanel(new GridLayout(2, 6, 8, 6));
@@ -89,7 +88,6 @@ public class BibliotecaPanel extends JPanel {
         panelInferior.add(panelBotones, BorderLayout.SOUTH);
         add(panelInferior, BorderLayout.SOUTH);
 
-        // Eventos
         btnBuscar.addActionListener(e -> cargarLibros(txtFiltroTitulo.getText().trim()));
         btnVerTodos.addActionListener(e -> {
             txtFiltroTitulo.setText("");
@@ -128,7 +126,7 @@ public class BibliotecaPanel extends JPanel {
         return (valor == null || valor.isBlank()) ? porDefecto : valor;
     }
 
-    // LEER (Read)
+    // LEER
     private void cargarLibros(String filtroTitulo) {
         modeloTabla.setRowCount(0);
 
@@ -166,7 +164,7 @@ public class BibliotecaPanel extends JPanel {
         }
     }
 
-    // CREAR (Create)
+    // CREAR
     private void agregarLibro() {
         String isbn = txtIsbn.getText().trim();
         String titulo = txtTitulo.getText().trim();
@@ -215,7 +213,7 @@ public class BibliotecaPanel extends JPanel {
         }
     }
 
-    // ACTUALIZAR (Update)
+    // ACTUALIZAR
     private void actualizarLibro() {
         if (idLibroSeleccionado == null) {
             JOptionPane.showMessageDialog(this, "Selecciona un libro en la tabla primero.", "Aviso", JOptionPane.WARNING_MESSAGE);
@@ -275,7 +273,7 @@ public class BibliotecaPanel extends JPanel {
         }
     }
 
-    // ELIMINAR (Delete)
+    // ELIMINAR
     private void eliminarLibro() {
         if (idLibroSeleccionado == null) {
             JOptionPane.showMessageDialog(this, "Selecciona un libro en la tabla para eliminar.", "Aviso", JOptionPane.WARNING_MESSAGE);

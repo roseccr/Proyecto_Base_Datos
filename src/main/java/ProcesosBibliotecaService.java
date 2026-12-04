@@ -35,7 +35,7 @@ public class ProcesosBibliotecaService {
                     }
                 }
 
-                // 2. Insertar cabecera del préstamo
+                // Insertar cabecera del préstamo
                 int idPrestamoGenerado;
                 try (PreparedStatement psPrestamo = conn.prepareStatement(sqlInsertPrestamo)) {
                     psPrestamo.setInt(1, idUsuario);
@@ -46,7 +46,7 @@ public class ProcesosBibliotecaService {
                     }
                 }
 
-                // 3. Descontar disponibilidad e insertar detalles por cada libro
+                // Descontar disponibilidad
                 try (PreparedStatement psStock = conn.prepareStatement(sqlUpdateStock);
                      PreparedStatement psDetalle = conn.prepareStatement(sqlInsertDetalle)) {
                     for (int idLibro : idsLibros) {
@@ -71,7 +71,7 @@ public class ProcesosBibliotecaService {
         }
     }
 
-    // PROCESO 2: Devolución de libro, reintegro de stock y cierre automático del préstamo
+    // Devolución de libro
     public void registrarDevolucion(int idDetalle, String estadoDevolucion) throws SQLException {
         String sqlInfoDetalle = "SELECT id_prestamo, id_libro, fecha_devolucion_real FROM detalle_prestamo WHERE id_detalle = ?";
         String sqlUpdateDetalle = "UPDATE detalle_prestamo SET fecha_devolucion_real = CURRENT_DATE, estado_devolucion = ? WHERE id_detalle = ?";
@@ -99,14 +99,13 @@ public class ProcesosBibliotecaService {
                     }
                 }
 
-                // 1. Marcar fecha y estado de devolución
+                // Marcar fecha y estado de devolución
                 try (PreparedStatement psUpd = conn.prepareStatement(sqlUpdateDetalle)) {
                     psUpd.setString(1, estadoDevolucion);
                     psUpd.setInt(2, idDetalle);
                     psUpd.executeUpdate();
                 }
 
-                // 2. Si el libro regresó en buen estado, reintegrarlo al inventario disponible
                 if ("BUENO".equalsIgnoreCase(estadoDevolucion)) {
                     try (PreparedStatement psStock = conn.prepareStatement(sqlRestaurarStock)) {
                         psStock.setInt(1, idLibro);
@@ -114,7 +113,6 @@ public class ProcesosBibliotecaService {
                     }
                 }
 
-                // 3. Verificar si todos los libros del préstamo ya fueron devueltos
                 try (PreparedStatement psCount = conn.prepareStatement(sqlPendientes)) {
                     psCount.setInt(1, idPrestamo);
                     try (ResultSet rs = psCount.executeQuery()) {
@@ -136,7 +134,7 @@ public class ProcesosBibliotecaService {
         }
     }
 
-    // PROCESO 3: Generación de multa y suspensión preventiva del usuario
+    // Generación de multa y suspensión
     public void generarMulta(int idPrestamo, BigDecimal monto, String motivo) throws SQLException {
         String sqlInsertMulta = "INSERT INTO multas (id_prestamo, monto, motivo, estado_pago) VALUES (?, ?, ?, 'PENDIENTE')";
         String sqlSuspenderUsuario = "UPDATE usuarios SET estado = 'SUSPENDIDO' WHERE id_usuario = (SELECT id_usuario FROM prestamos WHERE id_prestamo = ?)";
