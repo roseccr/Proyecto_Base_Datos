@@ -10,7 +10,6 @@ import java.util.stream.Collectors;
 
 public class Main {
 
-    // Cambia estos datos por los de tu base de datos en PostgreSQL
     private static final String DB_URL = "jdbc:postgresql://localhost:5432/Biblioteca";
     private static final String DB_USER = "postgres";
     private static final String DB_PASSWORD = "rossethebest";
